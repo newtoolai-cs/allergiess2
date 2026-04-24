@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Know your allergies</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #eaf3e4;
+    --bg-card: #ffffff;
+    --ink: #1a1a1a;
+    --ink-soft: #4a5a4a;
+    --accent: #2f8a3e;
+    --accent-soft: #d9ecd4;
+    --mint: #b8e0b0;
+    --lavender: #e8f5c8;
+    --yellow: #f0e5a8;
+    --border: #1a1a1a;
+    --shadow: 4px 4px 0 var(--ink);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; overflow-x: hidden; }
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+    overflow-y: auto;
+    min-height: 100vh;
+  }
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: radial-gradient(circle at 1px 1px, rgba(0,0,0,0.08) 1px, transparent 0);
+    background-size: 24px 24px;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .app {
+    position: relative;
+    z-index: 1;
+    max-width: 460px;
+    margin: 0 auto;
+    padding: 20px 18px 40px;
+    min-height: 100vh;
+  }
+  .page { display: none; animation: fadeIn 0.4s ease; }
+  .page.active { display: block; }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Header pill */
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--bg-card);
+    border: 2px solid var(--border);
+    border-radius: 999px;
+    padding: 8px 16px;
+    font-size: 13px;
+    font-weight: 600;
+    box-shadow: var(--shadow);
+    margin-bottom: 28px;
+  }
+  .pill-emoji {
+    font-size: 16px;
+  }
+
+  /* Typography */
+  h1.title {
+    font-family: 'Fraunces', serif;
+    font-weight: 400;
+    font-size: 54px;
+    line-height: 1.02;
+    letter-spacing: -2px;
+    margin-bottom: 18px;
+  }
+  h1.title em {
+    font-style: italic;
+    color: var(--accent);
+  }
+  .lede {
+    font-size: 16px;
+    line-height: 1.5;
+    color: var(--ink-soft);
+    margin-bottom: 32px;
+    max-width: 400px;
+  }
+
+  /* Form card */
+  .card {
+    background: var(--bg-card);
+    border: 2px solid var(--border);
+    border-radius: 24px;
+    padding: 22px;
+    box-shadow: var(--shadow);
+    margin-bottom: 16px;
+  }
+  label.field {
+    display: block;
+    margin-bottom: 16px;
+  }
+  label.field:last-child { margin-bottom: 0; }
+  .field-label {
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--ink-soft);
+    margin-bottom: 8px;
+    display: block;
+  }
+  input[type="text"], select {
+    width: 100%;
+    padding: 14px 16px;
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    font-family: inherit;
+    font-size: 16px;
+    background: var(--bg);
+    color: var(--ink);
+    appearance: none;
+    -webkit-appearance: none;
+    outline: none;
+    transition: transform 0.15s;
+  }
+  input[type="text"]:focus, select:focus {
+    transform: translate(-2px, -2px);
+    box-shadow: 2px 2px 0 var(--accent);
+  }
+  select {
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'><path d='M1 1l5 5 5-5' stroke='%231a1a1a' stroke-width='2' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>");
+    background-repeat: no-repeat;
+    background-position: right 18px center;
+    padding-right: 42px;
+  }
+
+  /* Buttons */
+  .btn {
+    display: block;
+    width: 100%;
+    padding: 18px;
+    border: 2px solid var(--border);
+    border-radius: 16px;
+    font-family: inherit;
+    font-size: 17px;
+    font-weight: 700;
+    cursor: pointer;
+    background: var(--accent);
+    color: #fff;
+    box-shadow: var(--shadow);
+    transition: transform 0.1s, box-shadow 0.1s;
+    margin-top: 20px;
+  }
+  .btn:active {
+    transform: translate(4px, 4px);
+    box-shadow: 0 0 0 var(--ink);
+  }
+  .btn.ghost {
+    background: var(--bg-card);
+    color: var(--ink);
+  }
+  .btn-row { display: flex; gap: 10px; margin-top: 20px; }
+  .btn-row .btn { margin-top: 0; }
+
+  .disclaimer {
+    text-align: center;
+    font-size: 11px;
+    color: var(--ink-soft);
+    margin-top: 18px;
+    padding: 0 12px;
+    line-height: 1.5;
+  }
+
+  /* Scan page */
+  .greet {
+    font-family: 'Fraunces', serif;
+    font-size: 32px;
+    font-weight: 400;
+    margin-bottom: 8px;
+    letter-spacing: -0.5px;
+  }
+  .sub {
+    font-size: 15px;
+    color: var(--ink-soft);
+    margin-bottom: 28px;
+    line-height: 1.5;
+  }
+
+  .scanner-wrap {
+    background: var(--bg-card);
+    border: 2px solid var(--border);
+    border-radius: 28px;
+    box-shadow: var(--shadow);
+    padding: 32px 22px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .tag-row {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+  }
+  .tag {
+    background: var(--accent-soft);
+    border: 1.5px solid var(--border);
+    border-radius: 999px;
+    padding: 6px 14px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .tag.mint { background: var(--mint); }
+  .tag.lav { background: var(--lavender); }
+
+  .sensor {
+    width: 180px;
+    height: 180px;
+    margin: 0 auto 24px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #6fc97a, var(--accent) 60%, #1e5c2a);
+    border: 3px solid var(--border);
+    box-shadow: 4px 4px 0 var(--ink);
+    position: relative;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: manipulation;
+    transition: transform 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .sensor::before {
+    content: '';
+    position: absolute;
+    inset: 14px;
+    border-radius: 50%;
+    border: 2px dashed rgba(255,255,255,0.6);
+    animation: rot 8s linear infinite;
+  }
+  @keyframes rot {
+    to { transform: rotate(360deg); }
+  }
+  .sensor.scanning {
+    animation: pulseScan 1.2s ease-in-out infinite;
+  }
+  @keyframes pulseScan {
+    0%, 100% { transform: scale(1); box-shadow: 4px 4px 0 var(--ink); }
+    50% { transform: scale(1.03); box-shadow: 4px 4px 0 var(--ink), 0 0 0 10px rgba(47,138,62,0.25); }
+  }
+  .fingerprint {
+    font-size: 64px;
+    filter: drop-shadow(0 2px 0 rgba(0,0,0,0.25));
+    pointer-events: none;
+  }
+
+  .progress-wrap {
+    margin-top: 8px;
+  }
+  .progress-bar {
+    height: 14px;
+    background: var(--bg);
+    border: 2px solid var(--border);
+    border-radius: 999px;
+    overflow: hidden;
+    position: relative;
+  }
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: repeating-linear-gradient(
+      45deg,
+      var(--accent),
+      var(--accent) 8px,
+      #4fa85e 8px,
+      #4fa85e 16px
+    );
+    transition: width 0.15s linear;
+  }
+  .progress-label {
+    margin-top: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink-soft);
+  }
+  .progress-label .pct {
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  .hint {
+    margin-top: 18px;
+    font-size: 14px;
+    color: var(--ink-soft);
+    line-height: 1.5;
+  }
+  .hint strong { color: var(--ink); }
+
+  /* Results */
+  .result-head {
+    font-family: 'Fraunces', serif;
+    font-size: 42px;
+    font-weight: 400;
+    letter-spacing: -1.5px;
+    line-height: 1.05;
+    margin-bottom: 6px;
+  }
+  .result-head em { color: var(--accent); font-style: italic; }
+  .result-sub {
+    font-size: 14px;
+    color: var(--ink-soft);
+    margin-bottom: 22px;
+  }
+  .stat-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .stat {
+    background: var(--bg-card);
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    padding: 14px;
+    box-shadow: 3px 3px 0 var(--ink);
+  }
+  .stat.wide { grid-column: span 2; }
+  .stat.tinted-mint { background: var(--mint); }
+  .stat.tinted-yellow { background: var(--yellow); }
+  .stat.tinted-lav { background: var(--lavender); }
+  .stat.tinted-peach { background: var(--accent-soft); }
+  .stat-label {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--ink-soft);
+    margin-bottom: 6px;
+  }
+  .stat-value {
+    font-family: 'Fraunces', serif;
+    font-size: 22px;
+    font-weight: 500;
+    line-height: 1.15;
+  }
+  .sens-bar {
+    height: 10px;
+    background: rgba(0,0,0,0.08);
+    border-radius: 999px;
+    margin-top: 10px;
+    overflow: hidden;
+  }
+  .sens-fill {
+    height: 100%;
+    background: var(--ink);
+    border-radius: 999px;
+    transition: width 0.6s ease;
+  }
+
+  /* Treatment page */
+  .back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--bg-card);
+    border: 2px solid var(--border);
+    border-radius: 999px;
+    padding: 8px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 3px 3px 0 var(--ink);
+    margin-bottom: 20px;
+    font-family: inherit;
+    color: var(--ink);
+  }
+  .step {
+    background: var(--bg-card);
+    border: 2px solid var(--border);
+    border-radius: 20px;
+    padding: 18px;
+    box-shadow: var(--shadow);
+    margin-bottom: 14px;
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+  }
+  .step:nth-child(2) { background: var(--mint); }
+  .step:nth-child(3) { background: var(--yellow); }
+  .step:nth-child(4) { background: var(--lavender); }
+  .step:nth-child(5) { background: var(--accent-soft); }
+  .step:nth-child(6) { background: var(--bg-card); }
+  .step-num {
+    flex-shrink: 0;
+    width: 36px;
+    height: 36px;
+    background: var(--ink);
+    color: var(--bg);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Fraunces', serif;
+    font-size: 18px;
+    font-weight: 500;
+  }
+  .step-title {
+    font-family: 'Fraunces', serif;
+    font-size: 19px;
+    font-weight: 500;
+    margin-bottom: 4px;
+    letter-spacing: -0.3px;
+  }
+  .step-body {
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--ink-soft);
+  }
+  .warning-box {
+    margin-top: 18px;
+    padding: 18px;
+    background: var(--accent);
+    color: #fff;
+    border: 2px solid var(--border);
+    border-radius: 20px;
+    box-shadow: var(--shadow);
+  }
+  .warning-title {
+    font-family: 'Fraunces', serif;
+    font-size: 20px;
+    font-weight: 500;
+    margin-bottom: 6px;
+  }
+  .warning-body {
+    font-size: 14px;
+    line-height: 1.5;
+    opacity: 0.95;
+  }
+  .treat-head {
+    font-family: 'Fraunces', serif;
+    font-size: 40px;
+    font-weight: 400;
+    letter-spacing: -1.5px;
+    line-height: 1.05;
+    margin-bottom: 22px;
+  }
+  .treat-head em { color: var(--accent); font-style: italic; }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ========== PAGE 1: INTRO / FORM ========== -->
+  <section class="page active" id="page-intro">
+    <div class="pill"><span class="pill-emoji">🧪</span> Allergy Test</div>
+    <h1 class="title">Know your <em>allergies</em></h1>
+    <p class="lede">Personalised allergy scan.</p>
+
+    <div class="card">
+      <label class="field">
+        <span class="field-label">Your name</span>
+        <input type="text" id="nameInput" placeholder="Jane" autocomplete="off">
+      </label>
+      <label class="field">
+        <span class="field-label">Your age</span>
+        <select id="ageInput">
+          <option value="">Select age range</option>
+          <option value="Under 18">Under 18</option>
+          <option value="18–24">18–24</option>
+          <option value="25–34">25–34</option>
+          <option value="35–44">35–44</option>
+          <option value="45–54">45–54</option>
+          <option value="55–64">55–64</option>
+          <option value="65+">65+</option>
+        </select>
+      </label>
+      <button class="btn" id="startBtn">Start</button>
+    </div>
+  </section>
+
+  <!-- ========== PAGE 2: SCAN ========== -->
+  <section class="page" id="page-scan">
+    <div class="pill"><span class="pill-emoji">🧬</span> Scan in progress</div>
+    <h2 class="greet" id="greetText">Hi, friend</h2>
+    <p class="sub">Smart recognition in seconds — your personalised allergy profile is almost ready.</p>
+
+    <div class="scanner-wrap">
+      <div class="tag-row">
+        <span class="tag">Easy and accurate scanning</span>
+        <span class="tag mint">AI-powered</span>
+      </div>
+
+      <div class="sensor" id="sensor">
+        <div class="fingerprint">☝</div>
+      </div>
+
+      <div class="progress-wrap">
+        <div class="progress-bar"><div class="progress-fill" id="progFill"></div></div>
+        <div class="progress-label"><span class="pct" id="progPct">0%</span> &middot; scan objects quickly with our app</div>
+      </div>
+
+      <p class="hint"><strong>Smart recognition in seconds.</strong> Easy and accurate scanning designed for a seamless experience.</p>
+    </div>
+  </section>
+
+  <!-- ========== PAGE 3: RESULTS ========== -->
+  <section class="page" id="page-result">
+    <div class="pill"><span class="pill-emoji">✨</span> Scan complete</div>
+    <h2 class="result-head">You are allergic to <em id="allergenName">—</em></h2>
+    <p class="result-sub" id="resultGreet">Your personalised allergy profile is ready.</p>
+
+    <div class="stat-grid">
+      <div class="stat tinted-peach">
+        <div class="stat-label">Allergen</div>
+        <div class="stat-value" id="rAllergen">—</div>
+      </div>
+      <div class="stat tinted-yellow">
+        <div class="stat-label">Severity</div>
+        <div class="stat-value" id="rSeverity">—</div>
+      </div>
+      <div class="stat tinted-mint">
+        <div class="stat-label">Reaction type</div>
+        <div class="stat-value" id="rReaction">—</div>
+      </div>
+      <div class="stat tinted-lav">
+        <div class="stat-label">Affected area</div>
+        <div class="stat-value" id="rArea">—</div>
+      </div>
+      <div class="stat wide">
+        <div class="stat-label">Sensitivity level</div>
+        <div class="stat-value"><span id="rSensPct">0%</span></div>
+        <div class="sens-bar"><div class="sens-fill" id="rSensFill"></div></div>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn" id="treatBtn">Learn how to treat</button>
+    </div>
+    <button class="btn ghost" id="retryBtn" style="margin-top:10px;">Take the test again</button>
+  </section>
+
+  <!-- ========== PAGE 4: TREATMENT ========== -->
+  <section class="page" id="page-treat">
+    <button class="back-btn" id="backBtn">← Back</button>
+    <h2 class="treat-head">How to <em>treat</em> it</h2>
+
+    <div class="step">
+      <div class="step-num">1</div>
+      <div>
+        <div class="step-title">See an allergist</div>
+        <div class="step-body">Book an appointment with a certified allergist for proper testing and a personalised treatment plan.</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div>
+        <div class="step-title">Avoid the trigger</div>
+        <div class="step-body">Identify and eliminate the allergen from your environment and diet as much as possible.</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <div>
+        <div class="step-title">Carry antihistamines</div>
+        <div class="step-body">Keep over-the-counter antihistamines on hand for mild reactions. Consult your doctor for the right type.</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">4</div>
+      <div>
+        <div class="step-title">Consider immunotherapy</div>
+        <div class="step-body">Allergy shots or sublingual drops can gradually desensitise your immune system over 3–5 years.</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">5</div>
+      <div>
+        <div class="step-title">Track your symptoms</div>
+        <div class="step-body">Keep a daily log of symptoms, exposures, and reactions to help your doctor fine-tune your treatment.</div>
+      </div>
+    </div>
+
+    <div class="warning-box">
+      <div class="warning-title">Severe reaction (anaphylaxis)?</div>
+      <div class="warning-body">If you experience difficulty breathing, swelling of throat, or rapid heartbeat — call emergency services immediately. Ask your doctor about carrying an EpiPen.</div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+  // ========== Data ==========
+  const ALLERGENS = [
+    { name: "Peanuts",       severity: "High",     reaction: "Anaphylactic", area: "Respiratory",  sens: 87 },
+    { name: "Pollen",        severity: "Moderate", reaction: "Hay fever",    area: "Sinuses",      sens: 62 },
+    { name: "Dust mites",    severity: "Moderate", reaction: "Respiratory",  area: "Lungs",        sens: 58 },
+    { name: "Shellfish",     severity: "High",     reaction: "Anaphylactic", area: "Whole body",   sens: 81 },
+    { name: "Lactose",       severity: "Low",      reaction: "Digestive",    area: "Gut",          sens: 41 },
+    { name: "Cat dander",    severity: "Moderate", reaction: "Respiratory",  area: "Eyes & nose",  sens: 66 },
+    { name: "Gluten",        severity: "Moderate", reaction: "Digestive",    area: "Gut",          sens: 54 },
+    { name: "Bee venom",     severity: "High",     reaction: "Localised",    area: "Skin",         sens: 73 },
+    { name: "Eggs",          severity: "Low",      reaction: "Hives",        area: "Skin",         sens: 38 },
+    { name: "Tree nuts",     severity: "High",     reaction: "Anaphylactic", area: "Respiratory",  sens: 84 },
+    { name: "Mould",         severity: "Moderate", reaction: "Respiratory",  area: "Lungs",        sens: 51 },
+    { name: "Soy",           severity: "Low",      reaction: "Digestive",    area: "Gut",          sens: 35 },
+    { name: "Latex",         severity: "Moderate", reaction: "Contact",      area: "Skin",         sens: 57 },
+    { name: "Strawberries",  severity: "Low",      reaction: "Hives",        area: "Skin",         sens: 29 },
+    { name: "Cold air",      severity: "Low",      reaction: "Urticaria",    area: "Skin",         sens: 44 }
+  ];
+
+  // ========== Navigation ==========
+  const pages = {
+    intro: document.getElementById('page-intro'),
+    scan:  document.getElementById('page-scan'),
+    result:document.getElementById('page-result'),
+    treat: document.getElementById('page-treat')
+  };
+  function go(name) {
+    Object.values(pages).forEach(p => p.classList.remove('active'));
+    pages[name].classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }
+
+  // ========== State ==========
+  let userName = '';
+  let scanTimer = null;
+
+  // ========== Start button ==========
+  document.getElementById('startBtn').addEventListener('click', () => {
+    const name = document.getElementById('nameInput').value.trim();
+    const age  = document.getElementById('ageInput').value;
+    if (!name) { document.getElementById('nameInput').focus(); return; }
+    if (!age)  { document.getElementById('ageInput').focus();  return; }
+    userName = name;
+    document.getElementById('greetText').textContent = 'Hi, ' + userName;
+    go('scan');
+    startAutoScan();
+  });
+
+  // ========== Auto scan (no press/tap/hold required) ==========
+  function startAutoScan() {
+    const sensor = document.getElementById('sensor');
+    const fill   = document.getElementById('progFill');
+    const pct    = document.getElementById('progPct');
+    sensor.classList.add('scanning');
+    let p = 0;
+    fill.style.width = '0%';
+    pct.textContent = '0%';
+    clearInterval(scanTimer);
+    scanTimer = setInterval(() => {
+      p += 1.4 + Math.random() * 1.2;
+      if (p >= 100) {
+        p = 100;
+        clearInterval(scanTimer);
+        fill.style.width = '100%';
+        pct.textContent = '100%';
+        sensor.classList.remove('scanning');
+        setTimeout(showResult, 450);
+        return;
+      }
+      fill.style.width = p.toFixed(1) + '%';
+      pct.textContent = Math.floor(p) + '%';
+    }, 55);
+  }
+
+  // ========== Result ==========
+  function showResult() {
+    const pick = ALLERGENS[Math.floor(Math.random() * ALLERGENS.length)];
+    document.getElementById('allergenName').textContent = pick.name.toLowerCase();
+    document.getElementById('resultGreet').textContent  = (userName ? userName + ', here' : 'Here') + '’s what we found based on your scan.';
+    document.getElementById('rAllergen').textContent = pick.name;
+    document.getElementById('rSeverity').textContent = pick.severity;
+    document.getElementById('rReaction').textContent = pick.reaction;
+    document.getElementById('rArea').textContent     = pick.area;
+    document.getElementById('rSensPct').textContent  = pick.sens + '%';
+    go('result');
+    // animate the sensitivity bar after page shown
+    setTimeout(() => {
+      document.getElementById('rSensFill').style.width = pick.sens + '%';
+    }, 100);
+  }
+
+  // ========== Treatment nav ==========
+  document.getElementById('treatBtn').addEventListener('click', () => go('treat'));
+  document.getElementById('backBtn').addEventListener('click',  () => go('result'));
+  document.getElementById('retryBtn').addEventListener('click', () => {
+    document.getElementById('rSensFill').style.width = '0%';
+    go('intro');
+  });
+</script>
+</body>
+</html>
